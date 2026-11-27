@@ -5,7 +5,12 @@ import json
 import unittest
 from unittest.mock import patch
 
-from metadata import PyPIClient, fetch_package, normalize_name, parse_requirement
+from metadata import (
+    PyPIClient,
+    fetch_package,
+    normalize_name,
+    parse_requirement,
+)
 
 
 class MetadataTests(unittest.TestCase):
@@ -15,7 +20,8 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(normalize_name("My_Package.Name"), "my-package-name")
 
     def test_parse_requirement_with_extras_and_marker(self) -> None:
-        dependency = parse_requirement("Foo_Bar[baz]>=1.2; python_version < '4'")
+        requirement = "Foo_Bar[baz]>=1.2; python_version < '4'"
+        dependency = parse_requirement(requirement)
         self.assertEqual(dependency.name, "foo-bar")
         self.assertEqual(dependency.specifier, ">=1.2")
 
@@ -43,13 +49,16 @@ class MetadataTests(unittest.TestCase):
 
     def test_fetch_latest_uses_returned_version(self) -> None:
         latest = {"info": {"name": "demo", "version": "3.0"}}
-        exact = {"info": {"name": "demo", "version": "3.0", "requires_dist": []}}
+        exact = {
+            "info": {"name": "demo", "version": "3.0", "requires_dist": []}
+        }
         with patch(
             "urllib.request.urlopen",
             side_effect=[io.BytesIO(json.dumps(latest).encode()),
                          io.BytesIO(json.dumps(exact).encode())],
         ):
-            result = fetch_package(PyPIClient("https://example.test/pypi"), "demo", "latest")
+            client = PyPIClient("https://example.test/pypi")
+            result = fetch_package(client, "demo", "latest")
         self.assertEqual(result.version, "3.0")
 
 

@@ -8,7 +8,7 @@
 2. Получение прямых зависимостей выбранной версии по PyPI JSON API.
 3. BFS-граф, глубина, фильтрация, циклы, тестовый JSON-репозиторий.
 4. Порядок загрузки зависимостей (сначала зависимости, затем пакет).
-5. Вывод PlantUML, ASCII-дерева и сравнение с результатом штатной команды менеджера пакетов.
+5. Вывод PlantUML и ASCII-дерева; примеры для `A`, `LIBRARY`, `E`; сравнение с pip и описание отсутствия у pip встроенного графического визуализатора.
 
 ## Запуск
 
@@ -18,6 +18,7 @@
 ./run.sh --package requests --version 2.32.3 --max-depth 2
 ./run.sh --package A --test-repo testdata/graph.json --max-depth 5 --ascii
 ./run.sh --package A --test-repo testdata/graph.json --format plantuml
+./run.sh --package A --test-repo testdata/graph.json --ascii --install-order
 python3 -m unittest discover -s tests -v
 ```
 
@@ -31,4 +32,4 @@ Windows: `run.bat`. Интернет требуется только для ре
 
 ## Сравнение установки
 
-Воспроизводимое сравнение `requests==2.32.3` с `pip --dry-run` записано в `reports/pip-comparison.md`. Сам проект не запускает pip и не устанавливает пакеты. Различия могут быть вызваны версиями, markers, extras, платформой и алгоритмом разрешения конфликтов.
+Воспроизводимое сравнение `requests==2.32.3` с `pip --dry-run` записано в `reports/pip-comparison.md`; сведения о сравнении форматов визуализации — в `reports/visualization-comparison.md`. Сам проект не запускает pip и не устанавливает пакеты. Различия могут быть вызваны версиями, markers, extras, платформой и алгоритмом разрешения конфликтов.

@@ -24,21 +24,33 @@ class Settings:
 
 def build_parser() -> argparse.ArgumentParser:
     """Build the command-line parser for all supported settings."""
-    parser = argparse.ArgumentParser(description="Python dependency graph visualizer")
-    parser.add_argument("--package", required=True, help="Package name to analyze")
+    parser = argparse.ArgumentParser(
+        description="Python dependency graph visualizer"
+    )
+    parser.add_argument(
+        "--package", required=True, help="Package name to analyze"
+    )
     parser.add_argument(
         "--repository", default="https://pypi.org/pypi",
         help="Base URL of a PyPI-compatible JSON API",
     )
     parser.add_argument("--test-repo", type=Path, help="JSON test graph path")
-    parser.add_argument("--version", default="latest", help="Requested package version")
-    parser.add_argument("--ascii", action="store_true", help="Print ASCII dependency tree")
+    parser.add_argument(
+        "--version", default="latest", help="Requested package version"
+    )
+    parser.add_argument(
+        "--ascii", action="store_true", help="Print ASCII dependency tree"
+    )
     parser.add_argument(
         "--install-order", action="store_true",
         help="Print dependencies first in installation order",
     )
-    parser.add_argument("--max-depth", type=int, default=3, help="Maximum graph depth")
-    parser.add_argument("--exclude", default="", help="Exclude names containing text")
+    parser.add_argument(
+        "--max-depth", type=int, default=3, help="Maximum graph depth"
+    )
+    parser.add_argument(
+        "--exclude", default="", help="Exclude names containing text"
+    )
     parser.add_argument(
         "--format", choices=("summary", "plantuml", "all"), default="summary",
         dest="output_format", help="Output representation",
@@ -54,7 +66,8 @@ def parse_settings(arguments: list[str] | None = None) -> Settings:
     if not namespace.package.strip():
         raise ValueError("--package must not be empty")
     if namespace.test_repo and not namespace.test_repo.is_file():
-        raise ValueError(f"Test repository does not exist: {namespace.test_repo}")
+        message = f"Test repository does not exist: {namespace.test_repo}"
+        raise ValueError(message)
     return Settings(
         package=namespace.package.strip(),
         repository=namespace.repository.rstrip("/"),

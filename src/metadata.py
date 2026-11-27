@@ -33,7 +33,8 @@ def parse_requirement(value: str) -> Dependency | None:
     if marker and "extra" in marker and "==" in marker:
         return None
     requirement = requirement.strip()
-    match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^]]+\])?\s*(.*)$", requirement)
+    pattern = r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^]]+\])?\s*(.*)$"
+    match = re.match(pattern, requirement)
     if not match:
         return None
     name = normalize_name(match.group(1))
@@ -67,17 +68,26 @@ class PyPIClient:
         encoded_name = urllib.parse.quote(name, safe="")
         url = f"{self.repository}/{encoded_name}/{version}/json"
         request = urllib.request.Request(
-            url, headers={"Accept": "application/json", "User-Agent": "dependency-graph/1.0"}
+            url,
+            headers={
+                "Accept": "application/json",
+                "User-Agent": "dependency-graph/1.0",
+            },
         )
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout) as response:
+            with urllib.request.urlopen(
+                request, timeout=self.timeout
+            ) as response:
                 payload = json.load(response)
         except urllib.error.HTTPError as error:
-            raise ValueError(f"Repository returned HTTP {error.code} for {name}=={version}") from error
+            message = f"Repository returned HTTP {error.code}"
+            raise ValueError(f"{message} for {name}=={version}") from error
         except urllib.error.URLError as error:
-            raise ValueError(f"Cannot reach package repository: {error.reason}") from error
+            message = f"Cannot reach package repository: {error.reason}"
+            raise ValueError(message) from error
         except json.JSONDecodeError as error:
-            raise ValueError("Repository returned invalid JSON metadata") from error
+            message = "Repository returned invalid JSON metadata"
+            raise ValueError(message) from error
         info = payload.get("info", {})
         actual_version = info.get("version") or version
         raw_dependencies = info.get("requires_dist") or []
@@ -93,7 +103,7 @@ class PyPIClient:
         )
 
     def get_latest(self, name: str) -> PackageMetadata:
-        """Request the latest release using the repository's package endpoint."""
+        """Request the latest release from the package endpoint."""
         return self.get_release(name, "")
 
 
@@ -104,14 +114,20 @@ def fetch_package(
     if version == "latest":
         encoded_name = urllib.parse.quote(name, safe="")
         url = f"{client.repository}/{encoded_name}/json"
-        request = urllib.request.Request(url, headers={"Accept": "application/json"})
+        request = urllib.request.Request(
+            url, headers={"Accept": "application/json"}
+        )
         try:
-            with urllib.request.urlopen(request, timeout=client.timeout) as response:
+            with urllib.request.urlopen(
+                request, timeout=client.timeout
+            ) as response:
                 payload = json.load(response)
         except (urllib.error.URLError, urllib.error.HTTPError) as error:
-            raise ValueError(f"Cannot retrieve latest metadata for {name}: {error}") from error
+            message = f"Cannot retrieve latest metadata for {name}: {error}"
+            raise ValueError(message) from error
         except json.JSONDecodeError as error:
-            raise ValueError("Repository returned invalid JSON metadata") from error
+            message = "Repository returned invalid JSON metadata"
+            raise ValueError(message) from error
         info = payload.get("info", {})
         actual_version = info.get("version")
         if not actual_version:

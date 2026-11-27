@@ -17,13 +17,15 @@ class DependencyGraph:
     edges: dict[str, list[str]] = field(default_factory=dict)
     versions: dict[str, str] = field(default_factory=dict)
 
-    def add_package(self, package: str, version: str, dependencies: list[str]) -> None:
+    def add_package(
+        self, package: str, version: str, dependencies: list[str]
+    ) -> None:
         """Insert or replace one package and its direct dependency edges."""
         self.edges[package] = dependencies
         self.versions[package] = version
 
     def nodes(self) -> set[str]:
-        """Return all graph nodes, including edge targets without expanded data."""
+        """Return nodes, including targets without expanded metadata."""
         result = set(self.edges)
         for children in self.edges.values():
             result.update(children)
@@ -45,11 +47,10 @@ class GraphBuilder:
 
     def build(self, root: str, version: str) -> DependencyGraph:
         """Fetch reachable dependencies while respecting depth and filter."""
-        normalized_root = normalize_name(root)
-        graph = DependencyGraph(normalized_root)
-        if self.is_excluded(normalized_root):
+        graph = DependencyGraph(root)
+        if self.is_excluded(root):
             return graph
-        queue: deque[tuple[str, str, int]] = deque([(normalized_root, version, 0)])
+        queue: deque[tuple[str, str, int]] = deque([(root, version, 0)])
         visited: set[str] = set()
         self.visit_next(queue, visited, graph)
         return graph
@@ -70,7 +71,8 @@ class GraphBuilder:
         visited.add(package)
         metadata = self.loader(package, version)
         dependencies = self.filtered_dependencies(metadata.dependencies)
-        graph.add_package(package, metadata.version, [dep.name for dep in dependencies])
+        dependency_names = [dep.name for dep in dependencies]
+        graph.add_package(package, metadata.version, dependency_names)
         if depth < self.max_depth:
             for dependency in dependencies:
                 if dependency.name not in visited:
@@ -100,15 +102,16 @@ def test_graph_loader(
 ) -> MetadataLoader:
     """Create a metadata loader backed by a local JSON adjacency mapping."""
     normalized = {
-        normalize_name(package): [normalize_name(item) for item in dependencies]
+        normalize_name(package): (package, dependencies)
         for package, dependencies in adjacency.items()
     }
 
     def load(package: str, version: str) -> PackageMetadata:
         """Return synthetic test metadata for one graph node."""
-        names = normalized.get(package, [])
+        entry = normalized.get(normalize_name(package), (package, []))
+        display_name, names = entry
         dependencies = tuple(Dependency(name) for name in names)
         actual_version = "test" if version == "latest" else version
-        return PackageMetadata(package, actual_version, dependencies)
+        return PackageMetadata(display_name, actual_version, dependencies)
 
     return load
