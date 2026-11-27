@@ -6,6 +6,7 @@ import sys
 
 from config import parse_settings, print_settings
 from graph import GraphBuilder, test_graph_loader
+from install_order import installation_order
 from metadata import PyPIClient, fetch_package
 from test_repository import load_adjacency
 
@@ -27,6 +28,11 @@ def main() -> int:
         print(f"edges={sum(len(children) for children in graph.edges.values())}")
         for package, dependencies in graph.edges.items():
             print(f"{package}: {', '.join(dependencies)}")
+        if settings.install_order:
+            result = installation_order(graph)
+            print("installation_order=" + " -> ".join(result.packages))
+            for cycle in result.cycles:
+                print("cycle=" + " -> ".join(cycle))
         return 0
     except (ValueError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)

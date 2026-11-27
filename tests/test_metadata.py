@@ -22,6 +22,9 @@ class MetadataTests(unittest.TestCase):
     def test_parse_invalid_requirement(self) -> None:
         self.assertIsNone(parse_requirement("not a valid requirement !"))
 
+    def test_optional_extra_is_not_enabled_by_default(self) -> None:
+        self.assertIsNone(parse_requirement("proxy; extra == 'socks'"))
+
     def test_fetch_exact_release(self) -> None:
         body = {
             "info": {
@@ -36,7 +39,7 @@ class MetadataTests(unittest.TestCase):
             )
         self.assertEqual(result.name, "demo-package")
         self.assertEqual(result.version, "1.2.0")
-        self.assertEqual([dep.name for dep in result.dependencies], ["alpha", "beta"])
+        self.assertEqual([dep.name for dep in result.dependencies], ["alpha"])
 
     def test_fetch_latest_uses_returned_version(self) -> None:
         latest = {"info": {"name": "demo", "version": "3.0"}}

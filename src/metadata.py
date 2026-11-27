@@ -29,7 +29,10 @@ class PackageMetadata:
 
 def parse_requirement(value: str) -> Dependency | None:
     """Extract package name and version constraint from a PEP 508 string."""
-    requirement = value.split(";", 1)[0].strip()
+    requirement, marker = split_marker(value)
+    if marker and "extra" in marker and "==" in marker:
+        return None
+    requirement = requirement.strip()
     match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^]]+\])?\s*(.*)$", requirement)
     if not match:
         return None
@@ -38,6 +41,13 @@ def parse_requirement(value: str) -> Dependency | None:
     if specifier and not re.match(r"^(?:===|==|~=|!=|<=|>=|<|>)", specifier):
         return None
     return Dependency(name=name, specifier=specifier)
+
+
+def split_marker(value: str) -> tuple[str, str]:
+    """Separate a requirement from its marker expression."""
+    sections = value.split(";", 1)
+    marker = sections[1].strip() if len(sections) == 2 else ""
+    return sections[0], marker
 
 
 def normalize_name(name: str) -> str:

@@ -16,6 +16,7 @@ class Settings:
     test_repo: Path | None
     version: str
     ascii_tree: bool
+    install_order: bool
     max_depth: int
     exclude: str
     output_format: str
@@ -32,6 +33,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--test-repo", type=Path, help="JSON test graph path")
     parser.add_argument("--version", default="latest", help="Requested package version")
     parser.add_argument("--ascii", action="store_true", help="Print ASCII dependency tree")
+    parser.add_argument(
+        "--install-order", action="store_true",
+        help="Print dependencies first in installation order",
+    )
     parser.add_argument("--max-depth", type=int, default=3, help="Maximum graph depth")
     parser.add_argument("--exclude", default="", help="Exclude names containing text")
     parser.add_argument(
@@ -56,6 +61,7 @@ def parse_settings(arguments: list[str] | None = None) -> Settings:
         test_repo=namespace.test_repo,
         version=namespace.version.strip(),
         ascii_tree=namespace.ascii,
+        install_order=namespace.install_order,
         max_depth=namespace.max_depth,
         exclude=namespace.exclude,
         output_format=namespace.output_format,
