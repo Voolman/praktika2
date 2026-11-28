@@ -9,11 +9,9 @@ import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 
-
 @dataclass(frozen=True)
 class Dependency:
     """Represent one direct dependency and its declared version constraint."""
-
     name: str
     specifier: str = ""
 
@@ -33,14 +31,18 @@ def parse_requirement(value: str) -> Dependency | None:
     if marker and "extra" in marker and "==" in marker:
         return None
     requirement = requirement.strip()
-    pattern = r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^]]+\])?\s*(.*)$"
+    pattern = pattern = (
+    r"^([A-Za-z0-9][A-Za-z0-9._-]*)"
+    r"(?:\[[^]]+\])?\s*(.*)$"
+)
     match = re.match(pattern, requirement)
     if not match:
         return None
     name = normalize_name(match.group(1))
     specifier = match.group(2).strip()
-    if specifier and not re.match(r"^(?:===|==|~=|!=|<=|>=|<|>)", specifier):
-        return None
+    if specifier:
+        if not re.match(r"^(?:===|==|~=|!=|<=|>=|<|>)", specifier):
+            return None
     return Dependency(name=name, specifier=specifier)
 
 
