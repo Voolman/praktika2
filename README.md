@@ -15,14 +15,14 @@
 Требуется Python 3.10+; внешние пакеты не нужны.
 
 ```sh
-./run.sh --package requests --version 2.32.3 --max-depth 2
-./run.sh --package A --test-repo testdata/graph.json --max-depth 5 --ascii
-./run.sh --package A --test-repo testdata/graph.json --format plantuml
-./run.sh --package A --test-repo testdata/graph.json --ascii --install-order
+./run.bat --package requests --version 2.32.3 --max-depth 2
+./run.bat --package A --test-repo testdata/graph.json --max-depth 5 --ascii
+./run.bat --package A --test-repo testdata/graph.json --format plantuml
+./run.bat --package A --test-repo testdata/graph.json --ascii --install-order
 python3 -m unittest discover -s tests -v
 ```
 
-Windows: `run.bat`. Интернет требуется только для реального режима. Формат репозитория тестов см. в `testdata/README.md`.
+Linux: `run.sh`. Интернет требуется только для реального режима. Формат репозитория тестов см. в `testdata/README.md`.
 
 ## Параметры
 

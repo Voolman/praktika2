@@ -47,7 +47,8 @@ def parse_requirement(value: str) -> Dependency | None:
 def split_marker(value: str) -> tuple[str, str]:
     """Separate a requirement from its marker expression."""
     sections = value.split(";", 1)
-    marker = sections[1].strip() if len(sections) == 2 else ""
+    marker_section_count = 2
+    marker = sections[1].strip() if len(sections) == marker_section_count else ""
     return sections[0], marker
 
 
